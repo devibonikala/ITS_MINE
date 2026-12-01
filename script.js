@@ -1,192 +1,251 @@
-// ================= MOBILE MENU =================
 
-const menuBtn = document.querySelector(".menu-btn");
-const navbar = document.querySelector(".navbar");
+document.addEventListener("DOMContentLoaded", () => {
 
-menuBtn.addEventListener("click", () => {
-    navbar.classList.toggle("active");
+    // ========================================
+    // 1. MOBILE NAVIGATION
+    // ========================================
 
-    menuBtn.innerHTML = navbar.classList.contains("active")
-        ? '<i class="fa-solid fa-xmark"></i>'
-        : '<i class="fa-solid fa-bars"></i>';
-});
+    const menuBtn = document.querySelector(".menu-btn");
+    const navbar = document.querySelector(".navbar");
+    const navLinks = document.querySelectorAll(".navbar a");
 
-
-// Close menu when clicking a nav link
-
-document.querySelectorAll(".navbar a").forEach(link => {
-
-    link.addEventListener("click", () => {
+    function closeMenu() {
+        if (!menuBtn || !navbar) return;
 
         navbar.classList.remove("active");
-
-        menuBtn.innerHTML =
-            '<i class="fa-solid fa-bars"></i>';
-
-    });
-
-});
-
-
-// ================= TYPING EFFECT =================
-
-const roles = [
-    "AI & Data Science Enthusiast",
-    "Machine Learning Engineer",
-    "Generative AI Developer",
-    "Python Developer",
-    "Deep Learning Practitioner"
-];
-
-const typingText = document.getElementById("typing-text");
-
-let roleIndex = 0;
-let charIndex = 0;
-let deleting = false;
-
-function typeEffect() {
-
-    const currentRole = roles[roleIndex];
-
-    if (!deleting) {
-
-        typingText.textContent =
-            currentRole.substring(0, charIndex + 1);
-
-        charIndex++;
-
-        if (charIndex === currentRole.length) {
-
-            deleting = true;
-
-            setTimeout(typeEffect, 1500);
-
-            return;
-        }
-
-    } else {
-
-        typingText.textContent =
-            currentRole.substring(0, charIndex - 1);
-
-        charIndex--;
-
-        if (charIndex === 0) {
-
-            deleting = false;
-
-            roleIndex =
-                (roleIndex + 1) % roles.length;
-        }
-
+        menuBtn.setAttribute("aria-expanded", "false");
+        menuBtn.setAttribute("aria-label", "Open navigation");
+        menuBtn.innerHTML = '<i class="fa-solid fa-bars"></i>';
     }
 
-    setTimeout(typeEffect, deleting ? 50 : 100);
+    if (menuBtn && navbar) {
 
-}
+        menuBtn.addEventListener("click", () => {
+            const isOpen = navbar.classList.toggle("active");
 
-typeEffect();
+            menuBtn.setAttribute("aria-expanded", String(isOpen));
+            menuBtn.setAttribute(
+                "aria-label",
+                isOpen ? "Close navigation" : "Open navigation"
+            );
 
-
-// ================= HEADER SCROLL EFFECT =================
-
-window.addEventListener("scroll", () => {
-
-    const header =
-        document.querySelector(".header");
-
-    if (window.scrollY > 50) {
-
-        header.style.background =
-            "rgba(10,15,25,0.95)";
-
-        header.style.boxShadow =
-            "0 5px 25px rgba(0,0,0,0.3)";
-
-    } else {
-
-        header.style.background =
-            "rgba(10,15,25,0.8)";
-
-        header.style.boxShadow = "none";
-    }
-
-});
-
-
-// ================= SCROLL REVEAL ANIMATION =================
-
-const observer = new IntersectionObserver(
-
-    entries => {
-
-        entries.forEach(entry => {
-
-            if (entry.isIntersecting) {
-
-                entry.target.classList.add("show");
-
-            }
-
+            menuBtn.innerHTML = isOpen
+                ? '<i class="fa-solid fa-xmark"></i>'
+                : '<i class="fa-solid fa-bars"></i>';
         });
 
-    },
+        navLinks.forEach(link => {
+            link.addEventListener("click", closeMenu);
+        });
 
-    {
-        threshold: 0.15
+        document.addEventListener("click", event => {
+            const clickedInside =
+                navbar.contains(event.target) ||
+                menuBtn.contains(event.target);
+
+            if (!clickedInside) {
+                closeMenu();
+            }
+        });
+
+        // Close menu when switching to desktop size
+        window.addEventListener("resize", () => {
+            if (window.innerWidth > 780) {
+                closeMenu();
+            }
+        });
     }
 
-);
 
+    // ========================================
+    // 2. TYPING ANIMATION
+    // ========================================
 
-const hiddenElements = document.querySelectorAll(
-    ".project-card, .skill-card, .edu-card, .contact-card, .about-card, .timeline-content"
-);
+    const typingText = document.getElementById("typing-text");
 
-hiddenElements.forEach(el => {
+    const roles = [
+        "AI & Generative AI Engineer.",
+        "Python Developer.",
+        "Machine Learning Enthusiast.",
+        "Data Science Enthusiast.",
+        "RAG Application Developer.",
+        "Agentic AI Enthusiast."
+    ];
 
-    el.classList.add("hidden");
+    if (typingText) {
 
-    observer.observe(el);
+        let roleIndex = 0;
+        let charIndex = 0;
+        let deleting = false;
 
-});
+        function typeEffect() {
 
+            const currentRole = roles[roleIndex];
 
-// ================= ACTIVE NAV LINK =================
+            typingText.textContent =
+                currentRole.substring(0, charIndex);
 
-const sections = document.querySelectorAll("section");
-const navLinks = document.querySelectorAll(".navbar a");
+            if (!deleting && charIndex < currentRole.length) {
 
-window.addEventListener("scroll", () => {
+                charIndex++;
+                setTimeout(typeEffect, 75);
 
-    let current = "";
+            } else if (!deleting) {
 
-    sections.forEach(section => {
+                deleting = true;
+                setTimeout(typeEffect, 1400);
 
-        const sectionTop =
-            section.offsetTop - 150;
+            } else if (charIndex > 0) {
 
-        if (window.scrollY >= sectionTop) {
+                charIndex--;
+                setTimeout(typeEffect, 35);
 
-            current = section.getAttribute("id");
+            } else {
 
+                deleting = false;
+
+                roleIndex =
+                    (roleIndex + 1) % roles.length;
+
+                setTimeout(typeEffect, 350);
+            }
         }
 
-    });
+        typeEffect();
+    }
 
-    navLinks.forEach(link => {
 
-        link.classList.remove("active");
+    // ========================================
+    // 3. HEADER SCROLL EFFECT
+    // ========================================
 
-        if (
-            link.getAttribute("href") ===
-            `#${current}`
-        ) {
+    const header = document.querySelector(".header");
 
-            link.classList.add("active");
+    function updateHeader() {
 
+        if (!header) return;
+
+        header.classList.toggle(
+            "scrolled",
+            window.scrollY > 24
+        );
+    }
+
+    window.addEventListener(
+        "scroll",
+        updateHeader,
+        { passive: true }
+    );
+
+    updateHeader();
+
+
+    // ========================================
+    // 4. SCROLL REVEAL ANIMATION
+    // ========================================
+
+    const revealItems = document.querySelectorAll(
+        ".glass-panel, .fact-card, .contact-panel, .achievement"
+    );
+
+    if ("IntersectionObserver" in window) {
+
+        const revealObserver = new IntersectionObserver(
+            (entries, observer) => {
+
+                entries.forEach(entry => {
+
+                    if (entry.isIntersecting) {
+
+                        entry.target.classList.add("visible");
+
+                        observer.unobserve(entry.target);
+                    }
+                });
+            },
+            {
+                threshold: 0.12
+            }
+        );
+
+        revealItems.forEach(item => {
+
+            item.classList.add("reveal");
+
+            revealObserver.observe(item);
+        });
+
+    } else {
+
+        revealItems.forEach(item => {
+            item.classList.add("visible");
+        });
+    }
+
+
+    // ========================================
+    // 5. ACTIVE NAVIGATION ON SCROLL
+    // ========================================
+
+    const pageSections = document.querySelectorAll(
+        "main section[id]"
+    );
+
+    if ("IntersectionObserver" in window) {
+
+        const sectionObserver = new IntersectionObserver(
+            entries => {
+
+                entries.forEach(entry => {
+
+                    if (entry.isIntersecting) {
+
+                        navLinks.forEach(link => {
+
+                            const isActive =
+                                link.getAttribute("href") ===
+                                `#${entry.target.id}`;
+
+                            link.classList.toggle(
+                                "active",
+                                isActive
+                            );
+                        });
+                    }
+                });
+            },
+            {
+                rootMargin: "-30% 0px -60% 0px",
+                threshold: 0
+            }
+        );
+
+        pageSections.forEach(section => {
+            sectionObserver.observe(section);
+        });
+    }
+
+
+    // ========================================
+    // 6. AUTOMATIC FOOTER YEAR
+    // ========================================
+
+    const year = document.getElementById("year");
+
+    if (year) {
+        year.textContent = new Date().getFullYear();
+    }
+
+
+    // ========================================
+    // 7. CLOSE MOBILE MENU WITH ESCAPE KEY
+    // ========================================
+
+    document.addEventListener("keydown", event => {
+
+        if (event.key === "Escape") {
+            closeMenu();
         }
-
     });
 
 });
